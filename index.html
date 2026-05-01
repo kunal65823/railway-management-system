@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Indian Railway Reservation System</title>
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Noto+Sans:wght@300;400;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --navy: #0a1628;
+      --navy2: #112240;
+      --blue: #1a3a6b;
+      --accent: #e8a020;
+      --accent2: #f5c842;
+      --red: #c0392b;
+      --green: #1a8a4a;
+      --white: #f0f4ff;
+      --muted: #8899bb;
+      --card: rgba(17,34,64,0.95);
+      --border: rgba(232,160,32,0.25);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--navy);
+      color: var(--white);
+      font-family: 'Noto Sans', sans-serif;
+      min-height: 100vh;
+      background-image:
+        repeating-linear-gradient(90deg, rgba(232,160,32,0.03) 0px, transparent 1px, transparent 80px, rgba(232,160,32,0.03) 80px),
+        repeating-linear-gradient(0deg, rgba(232,160,32,0.03) 0px, transparent 1px, transparent 80px, rgba(232,160,32,0.03) 80px);
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: linear-gradient(135deg, #0a1628 0%, #1a3a6b 60%, #0a1628 100%);
+      border-bottom: 3px solid var(--accent);
+      padding: 0 24px;
+      position: sticky; top: 0; z-index: 100;
+      box-shadow: 0 4px 30px rgba(0,0,0,0.5);
+    }
+    .header-inner {
+      max-width: 1200px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 70px;
+    }
+    .logo { display: flex; align-items: center; gap: 14px; }
+    .logo-icon {
+      width: 46px; height: 46px; background: var(--accent);
+      border-radius: 8px; display: flex; align-items: center; justify-content: center;
+      font-size: 24px;
+    }
+    .logo-text h1 {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1.4rem; font-weight: 700; color: var(--white);
+      line-height: 1;
+    }
+    .logo-text span { font-size: 0.72rem; color: var(--accent); letter-spacing: 2px; text-transform: uppercase; }
+    nav { display: flex; gap: 4px; }
+    nav button {
+      background: none; border: none; color: var(--muted);
+      font-family: 'Rajdhani', sans-serif; font-size: 0.95rem; font-weight: 600;
+      padding: 8px 16px; border-radius: 6px; cursor: pointer;
+      transition: all 0.2s; letter-spacing: 0.5px;
+    }
+    nav button:hover { color: var(--white); background: rgba(255,255,255,0.07); }
+    nav button.active { color: var(--accent); background: rgba(232,160,32,0.12); }
+    .user-panel { display: flex; align-items: center; gap: 10px; }
+    .user-panel .btn-sm { padding: 8px 14px; }
+
+    /* ── HERO ── */
+    .hero {
+      background: linear-gradient(180deg, rgba(26,58,107,0.6) 0%, transparent 100%);
+      padding: 48px 24px 32px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+    }
+    .hero h2 {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 2.6rem; font-weight: 700;
+      background: linear-gradient(90deg, var(--white), var(--accent2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+    }
+    .hero p { color: var(--muted); font-size: 1rem; }
+
+    /* ── TABS / PAGES ── */
+    .page { display: none; max-width: 960px; margin: 0 auto; padding: 32px 24px; }
+    .page.active { display: block; }
+
+    /* ── CARDS ── */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px;
+      margin-bottom: 20px;
+      backdrop-filter: blur(10px);
+    }
+    .card-title {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1.2rem; font-weight: 700;
+      color: var(--accent); margin-bottom: 20px;
+      display: flex; align-items: center; gap: 8px;
+    }
+
+    /* ── FORM ── */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form-grid.cols3 { grid-template-columns: 1fr 1fr 1fr; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group.full { grid-column: 1 / -1; }
+    label { font-size: 0.8rem; color: var(--muted); font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; }
+    input, select {
+      background: rgba(10,22,40,0.8);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--white);
+      padding: 11px 14px;
+      font-family: 'Noto Sans', sans-serif;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border 0.2s;
+    }
+    input:focus, select:focus { border-color: var(--accent); }
+    select option { background: var(--navy2); }
+    input::placeholder { color: var(--muted); }
+
+    /* ── BUTTONS ── */
+    .btn {
+      padding: 12px 28px; border: none; border-radius: 8px; cursor: pointer;
+      font-family: 'Rajdhani', sans-serif; font-size: 1rem; font-weight: 700;
+      letter-spacing: 0.5px; transition: all 0.2s;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: var(--navy);
+    }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 24px rgba(232,160,32,0.35); }
+    .btn-danger { background: var(--red); color: white; }
+    .btn-danger:hover { background: #a93226; }
+    .btn-sm { padding: 8px 18px; font-size: 0.9rem; }
+
+    /* ── TRAIN RESULTS ── */
+    .train-card {
+      background: rgba(10,22,40,0.7);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 20px;
+      margin-bottom: 12px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto;
+      align-items: center;
+      gap: 16px;
+      transition: border 0.2s;
+    }
+    .train-card:hover { border-color: var(--accent); }
+    .train-name { font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 1.05rem; color: var(--white); }
+    .train-number { font-size: 0.78rem; color: var(--muted); }
+    .station { text-align: center; }
+    .station .time { font-family: 'Rajdhani', sans-serif; font-size: 1.4rem; font-weight: 700; color: var(--accent2); }
+    .station .city { font-size: 0.82rem; color: var(--muted); }
+    .route-line {
+      flex: 1; display: flex; align-items: center; gap: 6px;
+      color: var(--muted); font-size: 0.75rem; white-space: nowrap;
+    }
+    .route-line::before, .route-line::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+    .badge {
+      display: inline-block; padding: 3px 10px; border-radius: 20px;
+      font-size: 0.72rem; font-weight: 600; letter-spacing: 0.5px;
+    }
+    .badge-type { background: rgba(26,58,107,0.8); color: var(--accent); border: 1px solid var(--border); }
+    .badge-seats { background: rgba(26,138,74,0.2); color: #4ecf8a; border: 1px solid rgba(26,138,74,0.3); }
+    .fare { font-family: 'Rajdhani', sans-serif; font-size: 1.3rem; font-weight: 700; color: var(--accent); }
+    .fare small { font-size: 0.7rem; color: var(--muted); display: block; }
+
+    /* ── PNR STATUS ── */
+    .status-card {
+      border-radius: 12px; padding: 24px;
+      background: rgba(10,22,40,0.7);
+      border: 1px solid var(--border);
+    }
+    .status-confirmed { border-color: rgba(26,138,74,0.5); background: rgba(26,138,74,0.08); }
+    .status-cancelled { border-color: rgba(192,57,43,0.5); background: rgba(192,57,43,0.08); }
+    .status-badge {
+      display: inline-block; padding: 5px 16px;
+      border-radius: 20px; font-weight: 700; font-size: 0.85rem;
+      margin-bottom: 16px; font-family: 'Rajdhani', sans-serif; letter-spacing: 1px;
+    }
+    .confirmed { background: rgba(26,138,74,0.3); color: #4ecf8a; }
+    .cancelled { background: rgba(192,57,43,0.3); color: #e74c3c; }
+    .waitlisted { background: rgba(232,160,32,0.2); color: var(--accent2); }
+    .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .info-item label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .info-item p { font-size: 0.95rem; color: var(--white); font-weight: 600; margin-top: 2px; }
+
+    /* ── TABLE ── */
+    .table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th {
+      background: rgba(26,58,107,0.6); color: var(--accent);
+      font-family: 'Rajdhani', sans-serif; font-weight: 700;
+      padding: 12px 14px; text-align: left; letter-spacing: 0.5px;
+    }
+    td { padding: 11px 14px; border-top: 1px solid rgba(232,160,32,0.08); color: var(--white); }
+    tr:hover td { background: rgba(26,58,107,0.2); }
+
+    /* ── BOOKING MODAL ── */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.75); z-index: 200;
+      align-items: center; justify-content: center; padding: 24px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--navy2); border: 1px solid var(--accent);
+      border-radius: 16px; padding: 32px; width: 100%; max-width: 560px;
+      max-height: 90vh; overflow-y: auto;
+    }
+    .modal h3 { font-family: 'Rajdhani', sans-serif; font-size: 1.4rem; color: var(--accent); margin-bottom: 20px; }
+    .modal-actions { display: flex; gap: 12px; margin-top: 20px; }
+
+    /* ── TICKET ── */
+    .ticket {
+      background: linear-gradient(135deg, #112240, #1a3a6b);
+      border: 2px dashed var(--accent);
+      border-radius: 14px; padding: 28px;
+      text-align: center; margin-top: 20px;
+    }
+    .ticket .pnr-big {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 2.5rem; font-weight: 700;
+      color: var(--accent2); letter-spacing: 3px;
+    }
+    .ticket .route-display {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1.5rem; color: var(--white);
+      margin: 12px 0;
+    }
+
+    /* ── ALERTS ── */
+    .alert {
+      padding: 14px 18px; border-radius: 8px; margin-bottom: 16px;
+      font-size: 0.9rem; display: flex; align-items: center; gap: 10px;
+    }
+    .alert-success { background: rgba(26,138,74,0.15); border: 1px solid rgba(26,138,74,0.4); color: #4ecf8a; }
+    .alert-error { background: rgba(192,57,43,0.15); border: 1px solid rgba(192,57,43,0.4); color: #e74c3c; }
+    .alert-info { background: rgba(26,58,107,0.4); border: 1px solid var(--border); color: var(--muted); }
+
+    .spinner { display: inline-block; width: 18px; height: 18px; border: 2px solid rgba(232,160,32,0.3); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.7s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .divider { height: 1px; background: var(--border); margin: 24px 0; }
+    .text-center { text-align: center; }
+    .mt16 { margin-top: 16px; }
+
+    @media (max-width: 640px) {
+      .form-grid, .form-grid.cols3 { grid-template-columns: 1fr; }
+      .train-card { grid-template-columns: 1fr 1fr; }
+      nav button { padding: 8px 10px; font-size: 0.85rem; }
+      .hero h2 { font-size: 1.8rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-icon">🚂</div>
+      <div class="logo-text">
+        <h1>Indian Railways</h1>
+        <span>Reservation System</span>
+      </div>
+    </div>
+    <nav>
+      <button class="active" data-page="search" onclick="showPage('search', event)">🔍 Search</button>
+      <button data-page="book" onclick="showPage('book', event)">🎫 Book</button>
+      <button data-page="pnr" onclick="showPage('pnr', event)">📋 PNR Status</button>
+      <button data-page="cancel" onclick="showPage('cancel', event)">❌ Cancel</button>
+      <button data-page="admin" onclick="showPage('admin', event)">📊 All Bookings</button>
+    </nav>
+    <div class="user-panel" id="user-panel"></div>
+  </div>
+</header>
+
+<!-- HERO -->
+<div class="hero">
+  <h2>🚄 Book Your Journey</h2>
+  <p>Search trains, book tickets, and manage your reservations</p>
+</div>
+
+<!-- ══════════════ PAGE: SEARCH ══════════════ -->
+<div id="page-search" class="page active">
+  <div class="card">
+    <div class="card-title">🔍 Search Trains</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>From (Source)</label>
+        <input type="text" id="src-source" placeholder="e.g. Mumbai" list="cities-list"/>
+      </div>
+      <div class="form-group">
+        <label>To (Destination)</label>
+        <input type="text" id="src-dest" placeholder="e.g. Delhi" list="cities-list"/>
+      </div>
+    </div>
+    <datalist id="cities-list">
+      <option value="Mumbai"/><option value="Delhi"/><option value="Pune"/>
+      <option value="Bangalore"/><option value="Hyderabad"/><option value="Chennai"/>
+      <option value="Goa"/><option value="Amritsar"/>
+    </datalist>
+    <div class="mt16">
+      <button class="btn btn-primary" onclick="searchTrains()">Search Trains</button>
+    </div>
+  </div>
+
+  <div id="search-results"></div>
+</div>
+
+<!-- ══════════════ PAGE: LOGIN ══════════════ -->
+<div id="page-login" class="page">
+  <div class="card">
+    <div class="card-title">🔐 User Login</div>
+    <div class="form-grid">
+      <div class="form-group full">
+        <label>Email</label>
+        <input type="email" id="login-email" placeholder="email@example.com" />
+      </div>
+      <div class="form-group full">
+        <label>Password</label>
+        <input type="password" id="login-password" placeholder="Enter password" />
+      </div>
+    </div>
+    <div id="login-msg" class="mt16"></div>
+    <div class="mt16">
+      <button class="btn btn-primary" onclick="loginUser()">Login</button>
+      <button class="btn btn-sm" style="background:rgba(255,255,255,0.1);color:var(--white);margin-left:8px;" onclick="showPage('register')">Register</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ PAGE: REGISTER ══════════════ -->
+<div id="page-register" class="page">
+  <div class="card">
+    <div class="card-title">📝 Register</div>
+    <div class="form-grid">
+      <div class="form-group full">
+        <label>Full Name</label>
+        <input type="text" id="register-name" placeholder="Enter your name" />
+      </div>
+      <div class="form-group full">
+        <label>Email</label>
+        <input type="email" id="register-email" placeholder="email@example.com" />
+      </div>
+      <div class="form-group full">
+        <label>Password</label>
+        <input type="password" id="register-password" placeholder="Create a password" />
+      </div>
+    </div>
+    <div id="register-msg" class="mt16"></div>
+    <div class="mt16">
+      <button class="btn btn-primary" onclick="registerUser()">Register</button>
+      <button class="btn btn-sm" style="background:rgba(255,255,255,0.1);color:var(--white);margin-left:8px;" onclick="showPage('login')">Already have an account?</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ PAGE: BOOK ══════════════ -->
+<div id="page-book" class="page">
+  <div class="card">
+    <div class="card-title">🎫 Book a Ticket</div>
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Train</label>
+        <select id="book-train-id">
+          <option value="">Select a Train</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Journey Date</label>
+        <input type="date" id="book-journey-date" min=""/>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <div class="card-title" style="margin-bottom:16px;">👤 Passenger Details</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" id="book-name" placeholder="Enter full name"/>
+      </div>
+      <div class="form-group">
+        <label>Age</label>
+        <input type="number" id="book-age" placeholder="Age" min="1" max="120"/>
+      </div>
+      <div class="form-group">
+        <label>Gender</label>
+        <select id="book-gender">
+          <option value="Male">Male</option>
+          <option value="Female">Female</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Phone</label>
+        <input type="tel" id="book-phone" placeholder="10-digit mobile number"/>
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="book-email" placeholder="email@example.com"/>
+      </div>
+      <div class="form-group">
+        <label>Seat Class</label>
+        <select id="book-class">
+          <option value="General">General</option>
+          <option value="Sleeper">Sleeper (SL)</option>
+          <option value="3AC">3 AC</option>
+          <option value="2AC">2 AC</option>
+          <option value="1AC">1 AC</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="mt16" id="book-msg"></div>
+    <div class="mt16">
+      <button class="btn btn-primary" onclick="bookTicket()">Book Ticket 🎫</button>
+    </div>
+  </div>
+
+  <div id="ticket-display"></div>
+  <div id="payment-section" class="mt16"></div>
+</div>
+
+<!-- ══════════════ PAGE: PNR ══════════════ -->
+<div id="page-pnr" class="page">
+  <div class="card">
+    <div class="card-title">📋 PNR Status Check</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>PNR Number</label>
+        <input type="text" id="pnr-input" placeholder="e.g. PNR2A8F3K9" style="text-transform:uppercase"/>
+      </div>
+    </div>
+    <div class="mt16">
+      <button class="btn btn-primary" onclick="checkPNR()">Check Status</button>
+    </div>
+  </div>
+  <div id="pnr-result"></div>
+</div>
+
+<!-- ══════════════ PAGE: CANCEL ══════════════ -->
+<div id="page-cancel" class="page">
+  <div class="card">
+    <div class="card-title">❌ Cancel Ticket</div>
+    <div class="alert alert-info">⚠️ Cancellation is permanent and cannot be undone.</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>PNR Number</label>
+        <input type="text" id="cancel-pnr" placeholder="Enter PNR to cancel" style="text-transform:uppercase"/>
+      </div>
+    </div>
+    <div class="mt16">
+      <button class="btn btn-danger" onclick="confirmCancel()">Cancel Ticket</button>
+    </div>
+    <div id="cancel-msg" class="mt16"></div>
+  </div>
+</div>
+
+<!-- ══════════════ PAGE: ADMIN ══════════════ -->
+<div id="page-admin" class="page">
+  <div class="card">
+    <div class="card-title">📊 All Reservations</div>
+    <button class="btn btn-primary btn-sm" onclick="loadAllReservations()">🔄 Refresh</button>
+  </div>
+  <div id="admin-table"></div>
+</div>
+
+<!-- BOOKING MODAL (for selecting train from search) -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <h3>🎫 Book This Train</h3>
+    <div id="modal-train-info" class="alert alert-info" style="margin-bottom:16px;"></div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Journey Date</label>
+        <input type="date" id="modal-date" min=""/>
+      </div>
+      <div class="form-group">
+        <label>Seat Class</label>
+        <select id="modal-class">
+          <option value="General">General</option>
+          <option value="Sleeper">Sleeper (SL)</option>
+          <option value="3AC">3 AC</option>
+          <option value="2AC">2 AC</option>
+          <option value="1AC">1 AC</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" id="modal-name" placeholder="Passenger name"/>
+      </div>
+      <div class="form-group">
+        <label>Age</label>
+        <input type="number" id="modal-age" placeholder="Age"/>
+      </div>
+      <div class="form-group">
+        <label>Gender</label>
+        <select id="modal-gender">
+          <option value="Male">Male</option>
+          <option value="Female">Female</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Phone</label>
+        <input type="tel" id="modal-phone" placeholder="Mobile number"/>
+      </div>
+      <div class="form-group full">
+        <label>Email</label>
+        <input type="email" id="modal-email" placeholder="email@example.com"/>
+      </div>
+    </div>
+    <div id="modal-msg" class="mt16"></div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" onclick="bookFromModal()">Confirm Booking</button>
+      <button class="btn" style="background:rgba(255,255,255,0.1);color:var(--white)" onclick="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── CONFIG ──────────────────────────────────────────────
+// Change this if your XAMPP folder is different
+const BASE = 'http://localhost/railway/php';
+
+let selectedTrainId = null;
+let currentUser = null;
+
+function updateUserPanel() {
+  const panel = document.getElementById('user-panel');
+  if (!panel) return;
+
+  if (currentUser) {
+    panel.innerHTML = `
+      <span style="color:var(--accent);font-weight:700;">Hello, ${currentUser.name}</span>
+      <button class="btn btn-sm btn-primary" onclick="logoutUser()">Logout</button>
+    `;
+  } else {
+    panel.innerHTML = `
+      <button class="btn btn-sm btn-primary" onclick="showPage('login')">Login</button>
+      <button class="btn btn-sm btn-primary" onclick="showPage('register')">Register</button>
+    `;
+  }
+}
+
+function requireAuth(msgId, actionName) {
+  if (currentUser) return true;
+  const msgDiv = msgId ? document.getElementById(msgId) : null;
+  if (msgDiv) {
+    msgDiv.innerHTML = `<div class="alert alert-error">❌ Please log in to ${actionName}. <strong><a href=\"#\" onclick=\"showPage('login')\">Login now</a></strong>.</div>`;
+  }
+  showPage('login');
+  return false;
+}
+
+async function checkSession() {
+  try {
+    const res = await fetch(`${BASE}/auth_status.php`, { credentials: 'include' });
+    const data = await res.json();
+    currentUser = data.logged_in ? data.user : null;
+  } catch (e) {
+    currentUser = null;
+  }
+  updateUserPanel();
+}
+
+window.addEventListener('DOMContentLoaded', checkSession);
+
+async function registerUser() {
+  const name = document.getElementById('register-name').value.trim();
+  const email = document.getElementById('register-email').value.trim();
+  const password = document.getElementById('register-password').value;
+  const msgDiv = document.getElementById('register-msg');
+
+  if (!name || !email || !password) {
+    msgDiv.innerHTML = `<div class="alert alert-error">❌ All fields are required.</div>`;
+    return;
+  }
+
+  msgDiv.innerHTML = `<div class="alert alert-info"><span class="spinner"></span> Registering...</div>`;
+  const body = new URLSearchParams({ name, email, password });
+  try {
+    const res = await fetch(`${BASE}/register.php`, { method: 'POST', body, credentials: 'include' });
+    const data = await res.json();
+    if (!data.success) {
+      msgDiv.innerHTML = `<div class="alert alert-error">❌ ${data.message}</div>`;
+      return;
+    }
+    currentUser = data.user;
+    updateUserPanel();
+    msgDiv.innerHTML = `<div class="alert alert-success">✅ ${data.message}</div>`;
+    showPage('book');
+  } catch (e) {
+    msgDiv.innerHTML = `<div class="alert alert-error">❌ Server error. Please try again.</div>`;
+  }
+}
+
+async function loginUser() {
+  const email = document.getElementById('login-email').value.trim();
+  const password = document.getElementById('login-password').value;
+  const msgDiv = document.getElementById('login-msg');
+
+  if (!email || !password) {
+    msgDiv.innerHTML = `<div class="alert alert-error">❌ Email and password are required.</div>`;
+    return;
+  }
+
+  msgDiv.innerHTML = `<div class="alert alert-info"><span class="spinner"></span> Logging in...</div>`;
+  const body = new URLSearchParams({ email, password });
+  try {
+    const res = await fetch(`${BASE}/login.php`, { method: 'POST', body, credentials: 'include' });
+    const data = await res.json();
+    if (!data.success) {
+      msgDiv.innerHTML = `<div class="alert alert-error">❌ ${data.message}</div>`;
+      return;
+    }
+    currentUser = data.user;
+    updateUserPanel();
+    msgDiv.innerHTML = `<div class="alert alert-success">✅ ${data.message}</div>`;
+    showPage('book');
+  } catch (e) {
+    msgDiv.innerHTML = `<div class="alert alert-error">❌ Server error. Please try again.</div>`;
+  }
+}
+
+async function logoutUser() {
+  try {
+    await fetch(`${BASE}/logout.php`, { method: 'POST', credentials: 'include' });
+  } catch (e) {
+    // ignore errors but clear client state anyway
+  }
+  currentUser = null;
+  updateUserPanel();
+  showPage('search');
+}
+
+// ── NAVIGATION ──────────────────────────────────────────
+function showPage(name, evt) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  if (evt && evt.target) {
+    evt.target.classList.add('active');
+  } else {
+    const button = document.querySelector(`nav button[data-page="${name}"]`);
+    if (button) button.classList.add('active');
+  }
+  if (name === 'book') loadTrainsDropdown();
+  if (name === 'admin') loadAllReservations();
+}
+
+// ── MIN DATE ────────────────────────────────────────────
+const today = new Date().toISOString().split('T')[0];
+document.getElementById('book-journey-date').min = today;
+document.getElementById('modal-date').min = today;
+
+// ── SEARCH TRAINS ───────────────────────────────────────
+async function searchTrains() {
+  const source = document.getElementById('src-source').value.trim();
+  const dest   = document.getElementById('src-dest').value.trim();
+  const div    = document.getElementById('search-results');
+
+  if (!source || !dest) {
+    div.innerHTML = `<div class="alert alert-error">❌ Please enter both source and destination.</div>`;
+    return;
+  }
+
+  div.innerHTML = `<div class="alert alert-info"><span class="spinner"></span> Searching trains...</div>`;
+
+  try {
+    const res  = await fetch(`${BASE}/search_trains.php?source=${encodeURIComponent(source)}&destination=${encodeURIComponent(dest)}`);
+    const data = await res.json();
+
+    if (!data.success) {
+      div.innerHTML = `<div class="alert alert-error">❌ ${data.message}</div>`;
+      return;
+    }
+
+    let html = `<div class="card"><div class="card-title">🚂 ${data.trains.length} Train(s) Found</div>`;
+    data.trains.forEach(t => {
+      html += `
+        <div class="train-card">
+          <div>
+            <div class="train-name">${t.train_name}</div>
+            <div class="train-number"># ${t.train_number}</div>
+            <div style="margin-top:6px">
+              <span class="badge badge-type">${t.train_type}</span>
+              <span class="badge badge-seats" style="margin-left:6px">🪑 ${t.available_seats} seats</span>
+            </div>
+          </div>
+          <div class="station">
+            <div class="time">${t.departure_time.slice(0,5)}</div>
+            <div class="city">${t.source}</div>
+          </div>
+          <div style="text-align:center;color:var(--muted);font-size:0.8rem;">
+            ——————🚆——————<br>
+            <small>${t.source} → ${t.destination}</small>
+          </div>
+          <div class="station">
+            <div class="time">${t.arrival_time.slice(0,5)}</div>
+            <div class="city">${t.destination}</div>
+          </div>
+          <div>
+            <div class="fare">₹${parseFloat(t.fare).toFixed(0)}<small>base fare</small></div>
+            <button class="btn btn-primary btn-sm mt16" onclick="openModal(${t.train_id}, '${t.train_name}', '${t.train_number}')">Book Now</button>
+          </div>
+        </div>`;
+    });
+    html += '</div>';
+    div.innerHTML = html;
+  } catch(e) {
+    div.innerHTML = `<div class="alert alert-error">❌ Could not connect to server. Is XAMPP running?</div>`;
+  }
+}
+
+// ── MODAL ───────────────────────────────────────────────
+function openModal(trainId, name, number) {
+  if (!requireAuth('modal-msg', 'book this ticket')) {
+    return;
+  }
+  selectedTrainId = trainId;
+  document.getElementById('modal-train-info').textContent = `📍 ${name} (${number})`;
+  document.getElementById('modal-overlay').classList.add('open');
+  document.getElementById('modal-msg').innerHTML = '';
+}
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+  selectedTrainId = null;
+}
+
+async function bookFromModal() {
+  const data = {
+    train_id:     selectedTrainId,
+    journey_date: document.getElementById('modal-date').value,
+    seat_class:   document.getElementById('modal-class').value,
+    full_name:    document.getElementById('modal-name').value,
+    age:          document.getElementById('modal-age').value,
+    gender:       document.getElementById('modal-gender').value,
+    phone:        document.getElementById('modal-phone').value,
+    email:        document.getElementById('modal-email').value,
+  };
+  await submitBooking(data, 'modal-msg', true);
+}
+
+// ── BOOK TICKET ─────────────────────────────────────────
+async function loadTrainsDropdown() {
+  try {
+    const res  = await fetch(`${BASE}/search_trains.php?source=all&destination=all`);
+    // Fallback: fetch all trains
+    const res2 = await fetch(`${BASE}/get_reservations.php`, { credentials: 'include' });
+  } catch(e){}
+
+  // Just populate with a general fetch — for simplicity load from all
+  const sel = document.getElementById('book-train-id');
+  if (sel.options.length > 1) return; // already loaded
+
+  try {
+    const res = await fetch(`${BASE}/search_trains.php?source=Mumbai&destination=Delhi`);
+    // We'll just let the user pick from search instead; fetch all
+  } catch(e){}
+
+  // Direct DB call via a helper endpoint — populate from known cities
+  const cities = [
+    {from:'Mumbai',to:'Delhi'},{from:'Delhi',to:'Mumbai'},
+    {from:'Pune',to:'Bangalore'},{from:'Hyderabad',to:'Chennai'},
+    {from:'Mumbai',to:'Goa'},{from:'Bangalore',to:'Delhi'},
+    {from:'Pune',to:'Mumbai'},{from:'Mumbai',to:'Amritsar'}
+  ];
+
+  const allTrains = [];
+  for (const c of cities) {
+    try {
+      const r = await fetch(`${BASE}/search_trains.php?source=${c.from}&destination=${c.to}`);
+      const d = await r.json();
+      if (d.success) d.trains.forEach(t => { if (!allTrains.find(x => x.train_id === t.train_id)) allTrains.push(t); });
+    } catch(e){}
+  }
+
+  allTrains.forEach(t => {
+    const o = document.createElement('option');
+    o.value = t.train_id;
+    o.textContent = `${t.train_name} (${t.train_number}) — ${t.source} → ${t.destination}`;
+    sel.appendChild(o);
+  });
+}
+
+async function bookTicket() {
+  if (!requireAuth('book-msg', 'book tickets')) {
+    return;
+  }
+  const data = {
+    train_id:     document.getElementById('book-train-id').value,
+    journey_date: document.getElementById('book-journey-date').value,
+    seat_class:   document.getElementById('book-class').value,
+    full_name:    document.getElementById('book-name').value,
+    age:          document.getElementById('book-age').value,
+    gender:       document.getElementById('book-gender').value,
+    phone:        document.getElementById('book-phone').value,
+    email:        document.getElementById('book-email').value,
+  };
+  await submitBooking(data, 'book-msg', false);
+}
+
+async function submitBooking(data, msgId, fromModal) {
+  const msgDiv = document.getElementById(msgId);
+  msgDiv.innerHTML = `<div class="alert alert-info"><span class="spinner"></span> Booking ticket...</div>`;
+
+  const body = new URLSearchParams(data);
+  try {
+    const res  = await fetch(`${BASE}/book_ticket.php`, { method: 'POST', body, credentials: 'include' });
+    const resp = await res.json();
+
+    if (!resp.success) {
+      msgDiv.innerHTML = `<div class="alert alert-error">❌ ${resp.message}</div>`;
+      return;
+    }
+
+    msgDiv.innerHTML = `<div class="alert alert-success">✅ Ticket booked! PNR: <strong>${resp.pnr}</strong></div>`;
+
+    if (fromModal) {
+      closeModal();
+      showPage('book');
+      document.getElementById('ticket-display').innerHTML = generateTicketHTML(resp);
+    } else {
+      document.getElementById('ticket-display').innerHTML = generateTicketHTML(resp);
+    }
+
+    showPaymentSection(resp);
+  } catch(e) {
+    msgDiv.innerHTML = `<div class="alert alert-error">❌ Server error. Is XAMPP running?</div>`;
+  }
+}
+
+function generateTicketHTML(resp) {
+  return `
+    <div class="ticket">
+      <div style="font-family:'Rajdhani',sans-serif;color:var(--muted);font-size:0.8rem;letter-spacing:2px;text-transform:uppercase;">PNR Number</div>
+      <div class="pnr-big">${resp.pnr}</div>
+      <div class="route-display">${resp.source} → ${resp.destination}</div>
+      <div style="color:var(--muted);font-size:0.85rem;">${resp.train_name} · ${resp.train_number}</div>
+      <div class="divider"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:left;">
+        <div><small style="color:var(--muted);">Seat No</small><div style="color:var(--accent2);font-weight:700;">${resp.seat_number}</div></div>
+        <div><small style="color:var(--muted);">Total Fare</small><div style="color:var(--accent);font-weight:700;">₹${resp.total_fare}</div></div>
+      </div>
+      <div style="margin-top:14px;padding:8px;background:rgba(0,0,0,0.3);border-radius:6px;font-size:0.8rem;color:var(--muted);">
+        📌 Save your PNR number for future reference
+      </div>
+    </div>`;
+}
+
+function showPaymentSection(resp) {
+  window.latestBookingResponse = resp;
+  const paymentDiv = document.getElementById('payment-section');
+  paymentDiv.innerHTML = `
+    <div class="card">
+      <div class="card-title">💳 Proceed to Payment</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+        <div>
+          <div style="font-size:0.9rem;color:var(--muted);margin-bottom:8px;">Amount to pay</div>
+          <div style="font-size:2rem;font-weight:700;color:var(--accent);">₹${resp.total_fare}</div>
+          <div style="margin-top:10px;color:var(--white);">PNR: <strong>${resp.pnr}</strong></div>
+        </div>
+        <div style="text-align:right;align-self:center;">
+          <button class="btn btn-primary" id="payment-start-btn" onclick="openPaymentForm()">Pay Now</button>
+        </div>
+      </div>
+      <div id="payment-form-container" class="mt16"></div>
+      <div id="payment-msg" class="mt16"></div>
+    </div>`;
+}
+
+function openPaymentForm() {
+  const container = document.getElementById('payment-form-container');
+  container.innerHTML = `
+    <div class="form-grid">
+      <div class="form-group full">
+        <label>Payment Method</label>
+        <select id="payment-method" required>
+          <option value="Card">Card</option>
+          <option value="UPI">UPI</option>
+          <option value="NetBanking">Net Banking</option>
+        </select>
+      </div>
+      <div class="form-group full">
+        <label>Cardholder Name</label>
+        <input type="text" id="payment-name" placeholder="Name on card" required />
+      </div>
+      <div class="form-group">
+        <label>Card Number</label>
+        <input type="text" id="payment-card" placeholder="1234 5678 9012 3456" maxlength="19" required />
+      </div>
+      <div class="form-group">
+        <label>Expiry</label>
+        <input type="text" id="payment-expiry" placeholder="MM/YY" maxlength="5" required />
+      </div>
+      <div class="form-group">
+        <label>CVV</label>
+        <input type="password" id="payment-cvv" placeholder="123" maxlength="4" required />
+      </div>
+    </div>
+    <div class="mt16" style="text-align:right;">
+      <button class="btn btn-primary" onclick="processPayment()">Confirm Payment</button>
+    </div>`;
+  const startBtn = document.getElementById('payment-start-btn');
+  if (startBtn) startBtn.disabled = true;
+}
+
+function processPayment() {
+  const resp = window.latestBookingResponse;
+  if (!resp) return;
+
+  const name = document.getElementById('payment-name');
+  const card = document.getElementById('payment-card');
+  const expiry = document.getElementById('payment-expiry');
+  const cvv = document.getElementById('payment-cvv');
+  const method = document.getElementById('payment-method');
+  const msgDiv = document.getElementById('payment-msg');
+
+  if (!name || !card || !expiry || !cvv || !method) {
+    msgDiv.innerHTML = `<div class="alert alert-error">❌ Please open the payment form first.</div>`;
+    return;
+  }
+
+  if (!name.value.trim() || !card.value.trim() || !expiry.value.trim() || !cvv.value.trim()) {
+    msgDiv.innerHTML = `<div class="alert alert-error">❌ Please fill in all payment details.</div>`;
+    return;
+  }
+
+  const cardDigits = card.value.replace(/\s+/g, '');
+  if (!/^\d{12,19}$/.test(cardDigits)) {
+    msgDiv.innerHTML = `<div class="alert alert-error">❌ Enter a valid card number.</div>`;
+    return;
+  }
+  if (!/^\d{2}\/\d{2}$/.test(expiry.value)) {
+    msgDiv.innerHTML = `<div class="alert alert-error">❌ Enter expiry in MM/YY format.</div>`;
+    return;
+  }
+  if (!/^\d{3,4}$/.test(cvv.value)) {
+    msgDiv.innerHTML = `<div class="alert alert-error">❌ Enter a valid CVV.</div>`;
+    return;
+  }
+
+  msgDiv.innerHTML = `<div class="alert alert-info"><span class="spinner"></span> Processing payment...</div>`;
+  setTimeout(() => {
+    const paymentId = 'PAY' + Math.random().toString(36).substr(2, 9).toUpperCase();
+    msgDiv.innerHTML = `<div class="alert alert-success">✅ Payment completed successfully. Receipt will download automatically.</div>`;
+    downloadReceipt(resp, paymentId);
+  }, 900);
+}
+
+function downloadReceipt(resp, paymentId) {
+  const now = new Date();
+  const receipt = `Payment Receipt\n\n` +
+    `Receipt ID: ${paymentId}\n` +
+    `Date: ${now.toLocaleString()}\n\n` +
+    `PNR Number: ${resp.pnr}\n` +
+    `Passenger: ${resp.full_name}\n` +
+    `Train: ${resp.train_name} (${resp.train_number})\n` +
+    `Route: ${resp.source} → ${resp.destination}\n` +
+    `Journey Date: ${resp.journey_date}\n` +
+    `Seat: ${resp.seat_number} (${resp.seat_class})\n` +
+    `Amount Paid: ₹${resp.total_fare}\n\n` +
+    `Thank you for booking with Indian Railways.`;
+
+  const blob = new Blob([receipt], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `Receipt_${resp.pnr}.txt`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+// ── CHECK PNR ───────────────────────────────────────────
+async function checkPNR() {
+  if (!requireAuth('pnr-result', 'check PNR status')) {
+    return;
+  }
+  const pnr = document.getElementById('pnr-input').value.trim().toUpperCase();
+  const div = document.getElementById('pnr-result');
+  if (!pnr) { div.innerHTML = `<div class="alert alert-error">❌ Enter a PNR number.</div>`; return; }
+
+  div.innerHTML = `<div class="alert alert-info"><span class="spinner"></span> Fetching status...</div>`;
+
+  try {
+    const res  = await fetch(`${BASE}/check_pnr.php?pnr=${encodeURIComponent(pnr)}`, { credentials: 'include' });
+    const data = await res.json();
+
+    if (!data.success) { div.innerHTML = `<div class="alert alert-error">❌ ${data.message}</div>`; return; }
+
+    const r   = data.reservation;
+    const cls = r.status === 'Confirmed' ? 'status-confirmed' : r.status === 'Cancelled' ? 'status-cancelled' : '';
+    const badgeCls = r.status === 'Confirmed' ? 'confirmed' : r.status === 'Cancelled' ? 'cancelled' : 'waitlisted';
+
+    div.innerHTML = `
+      <div class="card">
+        <div class="card-title">📋 Reservation Details</div>
+        <div class="status-card ${cls}">
+          <div><span class="status-badge ${badgeCls}">${r.status}</span></div>
+          <div style="font-size:1.5rem;font-family:'Rajdhani',sans-serif;font-weight:700;margin-bottom:12px;color:var(--accent2)">${r.pnr_number}</div>
+          <div class="info-grid">
+            <div class="info-item"><label>Passenger</label><p>${r.full_name}</p></div>
+            <div class="info-item"><label>Age / Gender</label><p>${r.age} / ${r.gender}</p></div>
+            <div class="info-item"><label>Train</label><p>${r.train_name}</p></div>
+            <div class="info-item"><label>Train No.</label><p>${r.train_number}</p></div>
+            <div class="info-item"><label>From</label><p>${r.source}</p></div>
+            <div class="info-item"><label>To</label><p>${r.destination}</p></div>
+            <div class="info-item"><label>Journey Date</label><p>${r.journey_date}</p></div>
+            <div class="info-item"><label>Seat</label><p>${r.seat_number} (${r.seat_class})</p></div>
+            <div class="info-item"><label>Fare Paid</label><p>₹${r.total_fare}</p></div>
+            <div class="info-item"><label>Booked On</label><p>${new Date(r.booking_date).toLocaleString()}</p></div>
+          </div>
+        </div>
+      </div>`;
+  } catch(e) {
+    div.innerHTML = `<div class="alert alert-error">❌ Server error.</div>`;
+  }
+}
+
+// ── CANCEL ──────────────────────────────────────────────
+async function confirmCancel() {
+  if (!requireAuth('cancel-msg', 'cancel tickets')) {
+    return;
+  }
+  const pnr = document.getElementById('cancel-pnr').value.trim().toUpperCase();
+  const div = document.getElementById('cancel-msg');
+  if (!pnr) { div.innerHTML = `<div class="alert alert-error">❌ Enter a PNR.</div>`; return; }
+
+  if (!confirm(`Are you sure you want to cancel ticket: ${pnr}?`)) return;
+
+  div.innerHTML = `<div class="alert alert-info"><span class="spinner"></span> Cancelling...</div>`;
+
+  const body = new URLSearchParams({ pnr });
+  try {
+    const res  = await fetch(`${BASE}/cancel_ticket.php`, { method: 'POST', body, credentials: 'include' });
+    const data = await res.json();
+    div.innerHTML = data.success
+      ? `<div class="alert alert-success">✅ ${data.message}</div>`
+      : `<div class="alert alert-error">❌ ${data.message}</div>`;
+  } catch(e) {
+    div.innerHTML = `<div class="alert alert-error">❌ Server error.</div>`;
+  }
+}
+
+// ── ALL RESERVATIONS ────────────────────────────────────
+async function loadAllReservations() {
+  if (!currentUser) {
+    const div = document.getElementById('admin-table');
+    div.innerHTML = `<div class="alert alert-error">❌ Please log in to view reservations.</div>`;
+    return;
+  }
+  const div = document.getElementById('admin-table');
+  div.innerHTML = `<div class="alert alert-info"><span class="spinner"></span> Loading...</div>`;
+
+  try {
+    const res  = await fetch(`${BASE}/get_reservations.php`, { credentials: 'include' });
+    const data = await res.json();
+
+    if (!data.reservations.length) {
+      div.innerHTML = `<div class="alert alert-info">No reservations found.</div>`;
+      return;
+    }
+
+    let html = `<div class="table-wrap"><table>
+      <thead><tr>
+        <th>PNR</th><th>Passenger</th><th>Train</th><th>Route</th>
+        <th>Date</th><th>Seat</th><th>Fare</th><th>Status</th>
+      </tr></thead><tbody>`;
+
+    data.reservations.forEach(r => {
+      const badge = r.status === 'Confirmed' ? 'confirmed' : r.status === 'Cancelled' ? 'cancelled' : 'waitlisted';
+      html += `<tr>
+        <td style="color:var(--accent);font-weight:600">${r.pnr_number}</td>
+        <td>${r.full_name}<br><small style="color:var(--muted)">${r.age}yr · ${r.gender}</small></td>
+        <td>${r.train_name}<br><small style="color:var(--muted)">${r.train_number}</small></td>
+        <td>${r.source} → ${r.destination}</td>
+        <td>${r.journey_date}</td>
+        <td>${r.seat_number}<br><small style="color:var(--muted)">${r.seat_class}</small></td>
+        <td style="color:var(--accent)">₹${r.total_fare}</td>
+        <td><span class="status-badge ${badge}" style="padding:3px 10px;font-size:0.72rem">${r.status}</span></td>
+      </tr>`;
+    });
+
+    html += `</tbody></table></div>`;
+    div.innerHTML = html;
+  } catch(e) {
+    div.innerHTML = `<div class="alert alert-error">❌ Could not load data. Is XAMPP running?</div>`;
+  }
+}
+</script>
+</body>
+</html>
