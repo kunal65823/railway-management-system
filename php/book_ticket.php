@@ -23,9 +23,34 @@ $train_id     = (int)$_POST['train_id'];
 $journey_date = $conn->real_escape_string($_POST['journey_date']);
 $seat_class   = $conn->real_escape_string($_POST['seat_class']);
 
-// Validate
+// Validate all fields are present
 if (!$full_name || !$age || !$gender || !$phone || !$email || !$train_id || !$journey_date) {
     echo json_encode(['success' => false, 'message' => 'All fields are required.']);
+    exit;
+}
+
+// Validate phone: exactly 10 digits
+if (!preg_match('/^\d{10}$/', $phone)) {
+    echo json_encode(['success' => false, 'message' => 'Mobile number must be exactly 10 digits.']);
+    exit;
+}
+
+// Validate journey date: must be current or future date
+$today = date('Y-m-d');
+if ($journey_date < $today) {
+    echo json_encode(['success' => false, 'message' => 'Journey date must be today or in the future.']);
+    exit;
+}
+
+// Validate email format
+if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    echo json_encode(['success' => false, 'message' => 'Invalid email address.']);
+    exit;
+}
+
+// Validate age
+if ($age < 1 || $age > 120) {
+    echo json_encode(['success' => false, 'message' => 'Age must be between 1 and 120 years.']);
     exit;
 }
 
@@ -53,23 +78,25 @@ $conn->query("INSERT INTO passengers (full_name, age, gender, phone, email)
               VALUES ('$full_name', $age, '$gender', '$phone', '$email')");
 $passenger_id = $conn->insert_id;
 
-// Insert reservation
-$conn->query("INSERT INTO reservations (pnr_number, train_id, passenger_id, journey_date, seat_number, seat_class, total_fare)
-              VALUES ('$pnr', $train_id, $passenger_id, '$journey_date', '$seat_number', '$seat_class', $total_fare)");
-
-// Decrement seats
-$conn->query("UPDATE trains SET available_seats = available_seats - 1 WHERE train_id = $train_id");
+// Insert reservation in PENDING status (not yet confirmed)
+// Seats are NOT decremented until payment is successful
+$conn->query("INSERT INTO reservations (pnr_number, train_id, passenger_id, journey_date, seat_number, seat_class, total_fare, status, payment_status)
+              VALUES ('$pnr', $train_id, $passenger_id, '$journey_date', '$seat_number', '$seat_class', $total_fare, 'Pending', 'Pending')");
 
 echo json_encode([
     'success'      => true,
-    'message'      => 'Ticket booked successfully!',
+    'message'      => 'Booking initiated. Proceed to payment to confirm.',
     'pnr'          => $pnr,
+    'reservation_id' => $conn->insert_id,
     'seat_number'  => $seat_number,
     'total_fare'   => $total_fare,
     'train_name'   => $train['train_name'],
     'train_number' => $train['train_number'],
     'source'       => $train['source'],
     'destination'  => $train['destination'],
+    'full_name'    => $full_name,
+    'journey_date' => $journey_date,
+    'seat_class'   => $seat_class,
 ]);
 
 $conn->close();

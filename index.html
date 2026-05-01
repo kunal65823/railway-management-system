@@ -405,7 +405,7 @@
       </div>
       <div class="form-group">
         <label>Phone</label>
-        <input type="tel" id="book-phone" placeholder="10-digit mobile number"/>
+        <input type="tel" id="book-phone" placeholder="10-digit mobile number" maxlength="10" pattern="[0-9]{10}" inputmode="numeric" required/>
       </div>
       <div class="form-group">
         <label>Email</label>
@@ -454,17 +454,43 @@
 <div id="page-cancel" class="page">
   <div class="card">
     <div class="card-title">❌ Cancel Ticket</div>
-    <div class="alert alert-info">⚠️ Cancellation is permanent and cannot be undone.</div>
+    <div class="alert alert-info">ℹ️ Enter your PNR number to cancel your ticket. This action is permanent and cannot be undone.</div>
     <div class="form-grid">
-      <div class="form-group">
+      <div class="form-group full">
         <label>PNR Number</label>
-        <input type="text" id="cancel-pnr" placeholder="Enter PNR to cancel" style="text-transform:uppercase"/>
+        <input type="text" id="cancel-pnr" placeholder="Enter PNR number (e.g., PNR2A8F3K9)" style="text-transform:uppercase"/>
       </div>
     </div>
     <div class="mt16">
-      <button class="btn btn-danger" onclick="confirmCancel()">Cancel Ticket</button>
+      <button class="btn btn-primary" onclick="validateCancellation()">Retrieve Ticket Details</button>
     </div>
-    <div id="cancel-msg" class="mt16"></div>
+  </div>
+
+  <!-- Ticket Details Display (shown after validation) -->
+  <div id="cancel-details-container"></div>
+  <div id="cancel-msg" class="mt16"></div>
+</div>
+
+<!-- CANCELLATION CONFIRMATION MODAL -->
+<div class="modal-overlay" id="cancel-modal-overlay">
+  <div class="modal">
+    <h3>⚠️ Confirm Ticket Cancellation</h3>
+    <div class="alert alert-error" style="margin-bottom:16px;">This action cannot be reversed. Your ticket will be permanently cancelled.</div>
+    
+    <div id="cancel-modal-details" style="background:rgba(26,58,107,0.4);padding:16px;border-radius:10px;margin-bottom:16px;border:1px solid var(--border);">
+      <!-- Ticket details will be inserted here -->
+    </div>
+
+    <div style="background:rgba(26,138,74,0.1);padding:14px;border-radius:8px;margin-bottom:16px;border:1px solid rgba(26,138,74,0.3);font-size:0.9rem;color:var(--white);">
+      <div style="font-weight:700;margin-bottom:6px;">✓ Refund Policy</div>
+      <div style="color:var(--muted);font-size:0.85rem;">Upon cancellation, your seat will be released and becomes available for other passengers to book.</div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-danger" onclick="processCancellation()">Confirm Cancellation</button>
+      <button class="btn" style="background:rgba(255,255,255,0.1);color:var(--white)" onclick="closeCancelModal()">Go Back</button>
+    </div>
+    <div id="cancel-modal-msg" class="mt16"></div>
   </div>
 </div>
 
@@ -515,7 +541,7 @@
       </div>
       <div class="form-group">
         <label>Phone</label>
-        <input type="tel" id="modal-phone" placeholder="Mobile number"/>
+        <input type="tel" id="modal-phone" placeholder="Mobile number" maxlength="10" pattern="[0-9]{10}" inputmode="numeric" required/>
       </div>
       <div class="form-group full">
         <label>Email</label>
@@ -741,15 +767,56 @@ function closeModal() {
 }
 
 async function bookFromModal() {
+  // Validate all fields
+  const journeyDate = document.getElementById('modal-date').value;
+  const name = document.getElementById('modal-name').value.trim();
+  const age = document.getElementById('modal-age').value;
+  const gender = document.getElementById('modal-gender').value;
+  const phone = document.getElementById('modal-phone').value.trim();
+  const email = document.getElementById('modal-email').value.trim();
+  const seatClass = document.getElementById('modal-class').value;
+  const msgDiv = document.getElementById('modal-msg');
+
+  // Validate journey date
+  const today = new Date().toISOString().split('T')[0];
+  if (!journeyDate || journeyDate < today) {
+    msgDiv.innerHTML = `<div class="alert alert-error">❌ Journey date must be today or in the future.</div>`;
+    return;
+  }
+
+  // Validate name
+  if (!name || name.length < 2) {
+    msgDiv.innerHTML = `<div class="alert alert-error">❌ Please enter a valid full name.</div>`;
+    return;
+  }
+
+  // Validate age
+  if (!age || age < 1 || age > 120) {
+    msgDiv.innerHTML = `<div class="alert alert-error">❌ Age must be between 1 and 120 years.</div>`;
+    return;
+  }
+
+  // Validate phone: exactly 10 digits
+  if (!/^\d{10}$/.test(phone)) {
+    msgDiv.innerHTML = `<div class="alert alert-error">❌ Mobile number must be exactly 10 digits.</div>`;
+    return;
+  }
+
+  // Validate email
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    msgDiv.innerHTML = `<div class="alert alert-error">❌ Please enter a valid email address.</div>`;
+    return;
+  }
+
   const data = {
     train_id:     selectedTrainId,
-    journey_date: document.getElementById('modal-date').value,
-    seat_class:   document.getElementById('modal-class').value,
-    full_name:    document.getElementById('modal-name').value,
-    age:          document.getElementById('modal-age').value,
-    gender:       document.getElementById('modal-gender').value,
-    phone:        document.getElementById('modal-phone').value,
-    email:        document.getElementById('modal-email').value,
+    journey_date: journeyDate,
+    seat_class:   seatClass,
+    full_name:    name,
+    age:          age,
+    gender:       gender,
+    phone:        phone,
+    email:        email,
   };
   await submitBooking(data, 'modal-msg', true);
 }
@@ -815,6 +882,38 @@ async function bookTicket() {
 
 async function submitBooking(data, msgId, fromModal) {
   const msgDiv = document.getElementById(msgId);
+  
+  // Validate phone number: exactly 10 digits
+  if (!/^\d{10}$/.test(data.phone)) {
+    msgDiv.innerHTML = `<div class="alert alert-error">❌ Mobile number must be exactly 10 digits.</div>`;
+    return;
+  }
+
+  // Validate journey date: must be today or future
+  const today = new Date().toISOString().split('T')[0];
+  if (data.journey_date < today) {
+    msgDiv.innerHTML = `<div class="alert alert-error">❌ Journey date must be today or in the future.</div>`;
+    return;
+  }
+
+  // Validate email format
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) {
+    msgDiv.innerHTML = `<div class="alert alert-error">❌ Please enter a valid email address.</div>`;
+    return;
+  }
+
+  // Validate age
+  if (data.age < 1 || data.age > 120) {
+    msgDiv.innerHTML = `<div class="alert alert-error">❌ Age must be between 1 and 120 years.</div>`;
+    return;
+  }
+
+  // Validate name
+  if (data.full_name.trim().length < 2) {
+    msgDiv.innerHTML = `<div class="alert alert-error">❌ Please enter a valid full name.</div>`;
+    return;
+  }
+
   msgDiv.innerHTML = `<div class="alert alert-info"><span class="spinner"></span> Booking ticket...</div>`;
 
   const body = new URLSearchParams(data);
@@ -827,16 +926,16 @@ async function submitBooking(data, msgId, fromModal) {
       return;
     }
 
-    msgDiv.innerHTML = `<div class="alert alert-success">✅ Ticket booked! PNR: <strong>${resp.pnr}</strong></div>`;
+    msgDiv.innerHTML = `<div class="alert alert-info">⏳ Booking created. Proceed to payment to confirm your ticket.</div>`;
 
     if (fromModal) {
       closeModal();
       showPage('book');
-      document.getElementById('ticket-display').innerHTML = generateTicketHTML(resp);
-    } else {
-      document.getElementById('ticket-display').innerHTML = generateTicketHTML(resp);
     }
 
+    // Clear ticket display - will show only after payment
+    document.getElementById('ticket-display').innerHTML = '';
+    
     showPaymentSection(resp);
   } catch(e) {
     msgDiv.innerHTML = `<div class="alert alert-error">❌ Server error. Is XAMPP running?</div>`;
@@ -956,9 +1055,32 @@ function processPayment() {
   msgDiv.innerHTML = `<div class="alert alert-info"><span class="spinner"></span> Processing payment...</div>`;
   setTimeout(() => {
     const paymentId = 'PAY' + Math.random().toString(36).substr(2, 9).toUpperCase();
-    msgDiv.innerHTML = `<div class="alert alert-success">✅ Payment completed successfully. Receipt will download automatically.</div>`;
-    downloadReceipt(resp, paymentId);
+    confirmPaymentWithServer(resp, paymentId, msgDiv);
   }, 900);
+}
+
+async function confirmPaymentWithServer(bookingData, paymentId, msgDiv) {
+  const body = new URLSearchParams({ pnr: bookingData.pnr });
+  try {
+    const res = await fetch(`${BASE}/confirm_payment.php`, { method: 'POST', body, credentials: 'include' });
+    const data = await res.json();
+
+    if (!data.success) {
+      msgDiv.innerHTML = `<div class="alert alert-error">❌ Payment verification failed: ${data.message}</div>`;
+      return;
+    }
+
+    // Payment successful - now display the confirmed ticket
+    msgDiv.innerHTML = `<div class="alert alert-success">✅ Payment completed successfully!</div>`;
+    
+    // Display the confirmed ticket
+    document.getElementById('ticket-display').innerHTML = generateTicketHTML(bookingData);
+    
+    // Display receipt
+    downloadReceipt(bookingData, paymentId);
+  } catch(e) {
+    msgDiv.innerHTML = `<div class="alert alert-error">❌ Server error during payment confirmation.</div>`;
+  }
 }
 
 function downloadReceipt(resp, paymentId) {
@@ -1033,27 +1155,178 @@ async function checkPNR() {
 }
 
 // ── CANCEL ──────────────────────────────────────────────
-async function confirmCancel() {
+async function validateCancellation() {
   if (!requireAuth('cancel-msg', 'cancel tickets')) {
     return;
   }
+
   const pnr = document.getElementById('cancel-pnr').value.trim().toUpperCase();
-  const div = document.getElementById('cancel-msg');
-  if (!pnr) { div.innerHTML = `<div class="alert alert-error">❌ Enter a PNR.</div>`; return; }
+  const msgDiv = document.getElementById('cancel-msg');
 
-  if (!confirm(`Are you sure you want to cancel ticket: ${pnr}?`)) return;
+  if (!pnr) {
+    msgDiv.innerHTML = `<div class="alert alert-error">❌ Please enter a PNR number.</div>`;
+    return;
+  }
 
-  div.innerHTML = `<div class="alert alert-info"><span class="spinner"></span> Cancelling...</div>`;
+  // Validate PNR format (should start with PNR)
+  if (!/^PNR[A-Z0-9]{9}$/i.test(pnr)) {
+    msgDiv.innerHTML = `<div class="alert alert-error">❌ Invalid PNR format. PNR should be like: PNR2A8F3K9</div>`;
+    return;
+  }
 
-  const body = new URLSearchParams({ pnr });
+  msgDiv.innerHTML = `<div class="alert alert-info"><span class="spinner"></span> Retrieving ticket details...</div>`;
+
+  const body = new URLSearchParams({ pnr, action: 'validate' });
   try {
-    const res  = await fetch(`${BASE}/cancel_ticket.php`, { method: 'POST', body, credentials: 'include' });
+    const res = await fetch(`${BASE}/cancel_ticket.php`, { method: 'POST', body, credentials: 'include' });
     const data = await res.json();
-    div.innerHTML = data.success
-      ? `<div class="alert alert-success">✅ ${data.message}</div>`
-      : `<div class="alert alert-error">❌ ${data.message}</div>`;
+
+    if (!data.success) {
+      msgDiv.innerHTML = `<div class="alert alert-error">❌ ${data.message}</div>`;
+      document.getElementById('cancel-details-container').innerHTML = '';
+      return;
+    }
+
+    // Display ticket details and show confirmation modal
+    displayCancellationDetails(data.ticket);
+    msgDiv.innerHTML = '';
   } catch(e) {
-    div.innerHTML = `<div class="alert alert-error">❌ Server error.</div>`;
+    msgDiv.innerHTML = `<div class="alert alert-error">❌ Server error. Is XAMPP running?</div>`;
+  }
+}
+
+function displayCancellationDetails(ticket) {
+  const detailsDiv = document.getElementById('cancel-details-container');
+  const modalDetailsDiv = document.getElementById('cancel-modal-details');
+
+  // Show details in main page
+  let detailsHTML = `
+    <div class="card">
+      <div class="card-title">🎫 Ticket Details for Cancellation</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;">
+        <div>
+          <div style="font-size:0.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;">PNR Number</div>
+          <div style="font-size:1.3rem;font-weight:700;color:var(--accent);font-family:'Rajdhani',sans-serif;">${ticket.pnr}</div>
+        </div>
+        <div>
+          <div style="font-size:0.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;">Status</div>
+          <div style="font-size:1rem;font-weight:700;color:${ticket.status === 'Confirmed' ? '#4ecf8a' : 'var(--accent)'};">${ticket.status}</div>
+        </div>
+        <div>
+          <div style="font-size:0.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;">Passenger</div>
+          <div style="font-size:0.95rem;font-weight:600;color:var(--white);">${ticket.passenger_name}</div>
+        </div>
+        <div>
+          <div style="font-size:0.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;">Journey Date</div>
+          <div style="font-size:0.95rem;font-weight:600;color:var(--white);">${ticket.journey_date}</div>
+        </div>
+      </div>
+      <div style="border-top:1px solid var(--border);padding-top:16px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:12px;">
+          <div>
+            <div style="font-size:0.75rem;color:var(--muted);text-transform:uppercase;">Train</div>
+            <div style="font-weight:700;color:var(--white);">${ticket.train_name}<br><small style="color:var(--muted);">${ticket.train_number}</small></div>
+          </div>
+          <div>
+            <div style="font-size:0.75rem;color:var(--muted);text-transform:uppercase;">Route</div>
+            <div style="font-weight:700;color:var(--white);">${ticket.source} → ${ticket.destination}</div>
+          </div>
+          <div>
+            <div style="font-size:0.75rem;color:var(--muted);text-transform:uppercase;">Fare</div>
+            <div style="font-weight:700;color:var(--accent);font-size:1.1rem;">₹${ticket.total_fare}</div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div>
+            <div style="font-size:0.75rem;color:var(--muted);text-transform:uppercase;">Seat</div>
+            <div style="font-weight:700;color:var(--accent2);">${ticket.seat_number} (${ticket.seat_class})</div>
+          </div>
+          <div>
+            <div style="font-size:0.75rem;color:var(--muted);text-transform:uppercase;">Booked On</div>
+            <div style="font-weight:700;color:var(--white);">${new Date(ticket.booking_date).toLocaleDateString()}</div>
+          </div>
+        </div>
+      </div>
+      <div class="mt16">
+        <button class="btn btn-danger" onclick="openCancelModal('${ticket.pnr}')">Proceed to Cancel</button>
+      </div>
+    </div>`;
+  detailsDiv.innerHTML = detailsHTML;
+
+  // Prepare modal details
+  let modalHTML = `
+    <div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+        <div>
+          <div style="font-size:0.8rem;color:var(--muted);text-transform:uppercase;">PNR</div>
+          <div style="font-weight:700;color:var(--accent);font-family:'Rajdhani',sans-serif;">${ticket.pnr}</div>
+        </div>
+        <div>
+          <div style="font-size:0.8rem;color:var(--muted);text-transform:uppercase;">Passenger</div>
+          <div style="font-weight:700;color:var(--white);">${ticket.passenger_name}</div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+        <div>
+          <div style="font-size:0.8rem;color:var(--muted);text-transform:uppercase;">Train</div>
+          <div style="font-weight:700;color:var(--white);">${ticket.train_name} (${ticket.train_number})</div>
+        </div>
+        <div>
+          <div style="font-size:0.8rem;color:var(--muted);text-transform:uppercase;">Journey</div>
+          <div style="font-weight:700;color:var(--white);">${ticket.journey_date}</div>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:0.8rem;color:var(--muted);text-transform:uppercase;">Route</div>
+        <div style="font-weight:700;color:var(--white);">${ticket.source} → ${ticket.destination}</div>
+      </div>
+    </div>`;
+  modalDetailsDiv.innerHTML = modalHTML;
+}
+
+function openCancelModal(pnr) {
+  window.cancelPnr = pnr;
+  document.getElementById('cancel-modal-overlay').classList.add('open');
+  document.getElementById('cancel-modal-msg').innerHTML = '';
+}
+
+function closeCancelModal() {
+  document.getElementById('cancel-modal-overlay').classList.remove('open');
+  window.cancelPnr = null;
+}
+
+async function processCancellation() {
+  const pnr = window.cancelPnr;
+  const msgDiv = document.getElementById('cancel-modal-msg');
+
+  if (!pnr) {
+    msgDiv.innerHTML = `<div class="alert alert-error">❌ PNR not found.</div>`;
+    return;
+  }
+
+  msgDiv.innerHTML = `<div class="alert alert-info"><span class="spinner"></span> Processing cancellation...</div>`;
+
+  const body = new URLSearchParams({ pnr, action: 'confirm' });
+  try {
+    const res = await fetch(`${BASE}/cancel_ticket.php`, { method: 'POST', body, credentials: 'include' });
+    const data = await res.json();
+
+    if (!data.success) {
+      msgDiv.innerHTML = `<div class="alert alert-error">❌ ${data.message}</div>`;
+      return;
+    }
+
+    msgDiv.innerHTML = `<div class="alert alert-success">✅ ${data.message}</div>`;
+    
+    // Clear form and details after successful cancellation
+    setTimeout(() => {
+      closeCancelModal();
+      document.getElementById('cancel-pnr').value = '';
+      document.getElementById('cancel-details-container').innerHTML = '';
+      document.getElementById('cancel-msg').innerHTML = `<div class="alert alert-success">✅ Your ticket has been successfully cancelled.</div>`;
+    }, 1500);
+  } catch(e) {
+    msgDiv.innerHTML = `<div class="alert alert-error">❌ Server error. Please try again.</div>`;
   }
 }
 
